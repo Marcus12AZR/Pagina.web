@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Wireshark - Análisis de Red</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animación de fondo */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-100vh) translateX(50px) rotate(180deg);
+                opacity: 0.5;
+            }
+        }
+
+        /* Header con efecto parallax */
+        header {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .header-content {
+            z-index: 10;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 255, 255, 0.2);
+            }
+            to {
+                text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3), 0 0 30px rgba(255, 255, 255, 0.4);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        .scroll-indicator::before {
+            content: '↓';
+            font-size: 2rem;
+        }
+
+        /* Secciones */
+        section {
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            animation: expand 1s ease-out;
+        }
+
+        @keyframes expand {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100px;
+            }
+        }
+
+        /* Cards con efecto hover */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        /* Lista de pasos animada */
+        .steps-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .step-item {
+            counter-increment: step-counter;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-left: 80px;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateX(-50px);
+            animation: slideIn 0.6s ease-out forwards;
+        }
+
+        .step-item:nth-child(1) { animation-delay: 0.1s; }
+        .step-item:nth-child(2) { animation-delay: 0.2s; }
+        .step-item:nth-child(3) { animation-delay: 0.3s; }
+        .step-item:nth-child(4) { animation-delay: 0.4s; }
+        .step-item:nth-child(5) { animation-delay: 0.5s; }
+        .step-item:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .step-item::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .step-item:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Sección de características */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .feature:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            margin-top: 80px;
+        }
+
+        /* Efectos de scroll */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.2rem;
+            }
+
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+
+            .step-item {
+                padding-left: 70px;
+            }
+        }
+
+        /* Animación de ondas */
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.1' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") no-repeat bottom;
+            background-size: cover;
+            animation: wave 10s linear infinite;
+        }
+
+        @keyframes wave {
+            0% {
+                background-position-x: 0;
+            }
+            100% {
+                background-position-x: 1440px;
+            }
+        }
+
+        /* Botón de audio flotante */
+        .audio-toggle-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .audio-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .audio-toggle-btn.active {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            animation: pulse-glow-active 1.5s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            50% {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 10px rgba(102, 126, 234, 0);
+            }
+        }
+
+        @keyframes pulse-glow-active {
+            0%, 100% {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(76, 175, 80, 0.7);
+            }
+            50% {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 0 15px rgba(76, 175, 80, 0);
+            }
+        }
+
+        .audio-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Reproductor de YouTube oculto */
+        #youtube-player {
+            position: absolute;
+            top: -1000px;
+            left: -1000px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            z-index: -1;
+        }
+        
+        #youtube-player iframe {
+            width: 1px !important;
+            height: 1px !important;
+        }
+
+        /* Tooltip para el botón */
+        .audio-toggle-btn::after {
+            content: 'Activar sonido de ambiente';
+            position: absolute;
+            right: 90px;
+            white-space: nowrap;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .audio-toggle-btn:hover::after {
+            opacity: 1;
+        }
+
+        .audio-toggle-btn.active::after {
+            content: 'Desactivar sonido';
+        }
+
+        @media (max-width: 768px) {
+            .audio-toggle-btn {
+                width: 60px;
+                height: 60px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 1.5rem;
+            }
+
+            .audio-toggle-btn::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation" id="particles"></div>
+    
+    <header>
+        <div class="header-content">
+            <h1>🐛 Wireshark</h1>
+            <p class="subtitle">Guía Completa para Análisis de Red</p>
+            <p style="font-size: 1.1rem; opacity: 0.8;">Aprende a capturar y analizar tráfico de red como un profesional</p>
+        </div>
+        <div class="scroll-indicator"></div>
+        <div class="wave"></div>
+    </header>
+
+    <section class="fade-in">
+        <h2 class="section-title">¿Qué es Wireshark?</h2>
+        <div class="card-container">
+            <div class="card">
+                <div class="card-icon">📡</div>
+                <h3>Analizador de Protocolos</h3>
+                <p>Wireshark es una herramienta de código abierto que permite capturar y analizar el tráfico de red en tiempo real, ayudándote a entender qué está pasando en tu red.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔍</div>
+                <h3>Análisis Profundo</h3>
+                <p>Inspecciona paquetes de datos a nivel de protocolo, identificando problemas de red, actividades sospechosas y optimizando el rendimiento.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🛡️</div>
+                <h3>Seguridad de Red</h3>
+                <p>Detecta intrusiones, analiza ataques y monitorea el tráfico para mantener tu red segura y protegida contra amenazas.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="fade-in" style="background: rgba(0, 0, 0, 0.1); border-radius: 30px; margin: 40px 20px;">
+        <h2 class="section-title">Cómo Usar Wireshark - Paso a Paso</h2>
+        <ol class="steps-list">
+            <li class="step-item">
+                <h3>Instalación</h3>
+                <p>Descarga Wireshark desde wireshark.org. Durante la instalación, asegúrate de instalar también WinPcap o Npcap (necesario para capturar paquetes en Windows).</p>
+            </li>
+            <li class="step-item">
+                <h3>Seleccionar Interfaz de Red</h3>
+                <p>Al abrir Wireshark, verás una lista de interfaces de red disponibles. Selecciona la interfaz que quieres monitorear (por ejemplo, Ethernet o Wi-Fi). Haz clic en el nombre de la interfaz para comenzar la captura.</p>
+            </li>
+            <li class="step-item">
+                <h3>Iniciar Captura</h3>
+                <p>Haz clic en el botón azul de "Iniciar captura" o presiona Ctrl+E. Wireshark comenzará a capturar todos los paquetes que pasen por la interfaz seleccionada.</p>
+            </li>
+            <li class="step-item">
+                <h3>Filtrar Paquetes</h3>
+                <p>Usa la barra de filtros para encontrar paquetes específicos. Ejemplos: "http" para ver tráfico web, "tcp.port == 80" para puerto 80, o "ip.addr == 192.168.1.1" para una IP específica.</p>
+            </li>
+            <li class="step-item">
+                <h3>Analizar Paquetes</h3>
+                <p>Haz clic en un paquete para ver sus detalles. El panel superior muestra la lista de paquetes, el medio muestra los detalles del protocolo, y el inferior muestra los datos en hexadecimal.</p>
+            </li>
+            <li class="step-item">
+                <h3>Detener y Guardar</h3>
+                <p>Presiona Ctrl+E o el botón rojo para detener la captura. Puedes guardar el archivo de captura (.pcap) desde Archivo → Guardar como para analizarlo más tarde.</p>
+            </li>
+        </ol>
+    </section>
+
+    <section class="fade-in">
+        <h2 class="section-title">Características Principales</h2>
+        <div class="features-grid">
+            <div class="feature">
+                <div class="feature-icon">🎯</div>
+                <h3>Filtros Avanzados</h3>
+                <p>Sistema de filtrado potente para encontrar exactamente lo que buscas</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <h3>Estadísticas</h3>
+                <p>Análisis estadístico completo del tráfico de red</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌐</div>
+                <h3>Múltiples Protocolos</h3>
+                <p>Soporte para más de 2000 protocolos de red</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💾</div>
+                <h3>Exportación</h3>
+                <p>Exporta datos en múltiples formatos para análisis posterior</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔧</div>
+                <h3>Personalizable</h3>
+                <p>Interfaz completamente personalizable según tus necesidades</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Rendimiento</h3>
+                <p>Análisis rápido incluso con grandes volúmenes de datos</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="fade-in" style="background: rgba(0, 0, 0, 0.1); border-radius: 30px; margin: 40px 20px;">
+        <h2 class="section-title">Filtros Útiles de Wireshark</h2>
+        <div class="card-container">
+            <div class="card">
+                <h3>Filtros Básicos</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin: 10px 0;">• <code>http</code> - Tráfico HTTP</li>
+                    <li style="margin: 10px 0;">• <code>dns</code> - Consultas DNS</li>
+                    <li style="margin: 10px 0;">• <code>tcp</code> - Protocolo TCP</li>
+                    <li style="margin: 10px 0;">• <code>udp</code> - Protocolo UDP</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Filtros por IP</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin: 10px 0;">• <code>ip.addr == 192.168.1.1</code></li>
+                    <li style="margin: 10px 0;">• <code>ip.src == 10.0.0.1</code></li>
+                    <li style="margin: 10px 0;">• <code>ip.dst == 8.8.8.8</code></li>
+                    <li style="margin: 10px 0;">• <code>ip.addr != 192.168.1.1</code></li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Filtros por Puerto</h3>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin: 10px 0;">• <code>tcp.port == 80</code></li>
+                    <li style="margin: 10px 0;">• <code>tcp.port == 443</code></li>
+                    <li style="margin: 10px 0;">• <code>udp.port == 53</code></li>
+                    <li style="margin: 10px 0;">• <code>tcp.port >= 1024</code></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Guía de Wireshark | Aprende análisis de red de forma profesional</p>
+        <p style="margin-top: 10px; opacity: 0.7;">Herramienta esencial para administradores de red y profesionales de seguridad</p>
+    </footer>
+
+    <!-- Botón flotante para activar/desactivar audio -->
+    <button class="audio-toggle-btn" id="audioToggle" aria-label="Activar sonido de ambiente">
+        🔊
+    </button>
+
+    <!-- Reproductor de YouTube oculto -->
+    <div id="youtube-player"></div>
+
+    <!-- API de YouTube IFrame -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    
+    <script>
+        // Variables globales para el reproductor de YouTube
+        let youtubePlayer = null;
+        let isPlaying = false;
+        let playerReady = false;
+        const videoId = 'suKKhB6HGlI'; // ID del video de YouTube
+
+        // Función global requerida por la API de YouTube
+        window.onYouTubeIframeAPIReady = function() {
+            console.log('API de YouTube cargada, inicializando reproductor...');
+            initializePlayer();
+        };
+
+        // Inicializar reproductor de YouTube
+        function initializePlayer() {
+            if (youtubePlayer) {
+                console.log('Reproductor ya inicializado');
+                return;
+            }
+            
+            showLoadingState();
+            try {
+                youtubePlayer = new YT.Player('youtube-player', {
+                    height: '1',
+                    width: '1',
+                    videoId: videoId,
+                    playerVars: {
+                        'autoplay': 0,
+                        'controls': 0,
+                        'disablekb': 1,
+                        'fs': 0,
+                        'iv_load_policy': 3,
+                        'modestbranding': 1,
+                        'playsinline': 1,
+                        'rel': 0,
+                        'showinfo': 0,
+                        'loop': 1,
+                        'playlist': videoId,
+                        'enablejsapi': 1
+                    },
+                    events: {
+                        'onReady': onPlayerReady,
+                        'onStateChange': onPlayerStateChange,
+                        'onError': onPlayerError
+                    }
+                });
+                console.log('Reproductor inicializado, esperando que esté listo...');
+            } catch (error) {
+                console.error('Error al inicializar el reproductor:', error);
+                const button = document.getElementById('audioToggle');
+                if (button) {
+                    button.textContent = '❌';
+                    button.title = 'Error al inicializar el reproductor';
+                }
+            }
+        }
+
+        // Cuando el reproductor esté listo
+        function onPlayerReady(event) {
+            console.log('Reproductor de YouTube listo');
+            playerReady = true;
+            // Establecer volumen inicial
+            try {
+                event.target.setVolume(50);
+                console.log('Volumen establecido al 50%');
+                // Actualizar estado del botón
+                updateButtonState(false);
+            } catch (error) {
+                console.error('Error al establecer volumen:', error);
+            }
+        }
+
+        // Manejar errores del reproductor
+        function onPlayerError(event) {
+            console.error('Error en el reproductor de YouTube:', event.data);
+            const button = document.getElementById('audioToggle');
+            if (button) {
+                button.textContent = '❌';
+                button.title = 'Error al cargar el audio';
+            }
+        }
+
+        // Manejar cambios de estado del reproductor
+        function onPlayerStateChange(event) {
+            console.log('Estado del reproductor:', event.data);
+            if (event.data === YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                updateButtonState(true);
+            } else if (event.data === YT.PlayerState.PAUSED) {
+                isPlaying = false;
+                updateButtonState(false);
+            } else if (event.data === YT.PlayerState.ENDED) {
+                isPlaying = false;
+                updateButtonState(false);
+            }
+        }
+
+        // Actualizar estado visual del botón
+        function updateButtonState(playing) {
+            const button = document.getElementById('audioToggle');
+            if (!button) return;
+            
+            if (playing) {
+                button.classList.add('active');
+                button.textContent = '🔊';
+                button.title = 'Sonido activo - Click para pausar';
+            } else {
+                button.classList.remove('active');
+                button.textContent = '🔇';
+                button.title = 'Click para activar sonido de ambiente';
+            }
+        }
+
+        // Mostrar estado de carga
+        function showLoadingState() {
+            const button = document.getElementById('audioToggle');
+            if (button) {
+                button.textContent = '⏳';
+                button.title = 'Cargando reproductor...';
+            }
+        }
+
+        // Toggle del audio
+        function toggleAudio() {
+            if (!playerReady || !youtubePlayer) {
+                console.warn('Reproductor de YouTube no está listo aún. Esperando...');
+                // Intentar inicializar si aún no está listo
+                if (typeof YT !== 'undefined' && YT.Player) {
+                    if (!youtubePlayer) {
+                        initializePlayer();
+                    }
+                } else {
+                    alert('El reproductor de audio aún no está listo. Por favor, espera unos segundos e intenta de nuevo.');
+                }
+                return;
+            }
+
+            try {
+                if (isPlaying) {
+                    youtubePlayer.pauseVideo();
+                    console.log('Audio pausado');
+                } else {
+                    youtubePlayer.playVideo();
+                    youtubePlayer.setVolume(50); // Volumen al 50%
+                    console.log('Audio iniciado');
+                }
+            } catch (error) {
+                console.error('Error al controlar el audio:', error);
+                alert('Error al reproducir el audio. Por favor, verifica tu conexión a internet.');
+            }
+        }
+
+        // Verificar si la API ya está cargada
+        function checkYouTubeAPI() {
+            if (typeof YT !== 'undefined' && YT.Player) {
+                console.log('API de YouTube ya está disponible');
+                if (!youtubePlayer) {
+                    initializePlayer();
+                }
+            } else {
+                console.log('Esperando a que cargue la API de YouTube...');
+                setTimeout(checkYouTubeAPI, 100);
+            }
+        }
+
+        // Crear partículas animadas
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 20;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 100 + 50;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Efecto de scroll para elementos
+        function handleScrollAnimation() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            elements.forEach(element => {
+                observer.observe(element);
+            });
+        }
+
+        // Efecto parallax en el header
+        function handleParallax() {
+            const header = document.querySelector('header');
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                if (scrolled < window.innerHeight) {
+                    header.style.transform = `translateY(${scrolled * 0.5}px)`;
+                    header.style.opacity = 1 - (scrolled / window.innerHeight);
+                }
+            });
+        }
+
+        // Efecto de hover mejorado en cards
+        function enhanceCards() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transition = 'all 0.3s ease';
+                });
+            });
+        }
+
+        // Inicializar todo cuando se carga la página
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            handleScrollAnimation();
+            handleParallax();
+            enhanceCards();
+            
+            // Configurar botón de audio
+            const audioButton = document.getElementById('audioToggle');
+            if (audioButton) {
+                audioButton.addEventListener('click', toggleAudio);
+                // Establecer estado inicial del botón
+                updateButtonState(false);
+            }
+            
+            // Verificar si la API de YouTube ya está cargada
+            setTimeout(checkYouTubeAPI, 500);
+        });
+
+        // Smooth scroll para el indicador
+        const scrollIndicator = document.querySelector('.scroll-indicator');
+        if (scrollIndicator) {
+            scrollIndicator.addEventListener('click', () => {
+                window.scrollTo({
+                    top: window.innerHeight,
+                    behavior: 'smooth'
+                });
+            });
+        }
+    </script>
+</body>
+</html>
